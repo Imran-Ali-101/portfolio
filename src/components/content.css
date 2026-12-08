@@ -1,0 +1,132 @@
+/*
+ * Section transition.
+ * ContentPanel remounts the content wrapper with key={activeId} on every
+ * navigation, so this single animation replays on each swap with no JS timing.
+ * The curve matches the window entrance in index.css for one shared motion
+ * language across the interface.
+ *
+ * All keyframes here are theme-neutral (opacity + transform only, no colours),
+ * so they read identically in light and dark mode.
+ */
+.content-enter {
+  animation: content-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Swipe variants: when the section change came from a horizontal swipe, the new
+ * content enters from the direction of travel instead of rising. ContentPanel
+ * adds one of these classes (chosen from swipeDirRef) alongside .content-enter;
+ * nav clicks never set it and keep the fade-up above.
+ */
+.content-enter.content-in-next {
+  animation-name: content-in-next;
+}
+
+.content-enter.content-in-prev {
+  animation-name: content-in-prev;
+}
+
+@keyframes content-in-next {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes content-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Reduced motion: skip the entrances entirely rather than letting them
+ * collapse to a 0.01ms flash (index.css already clamps durations globally;
+ * this keeps the intent explicit and local).
+ */
+@media (prefers-reduced-motion: reduce) {
+  .content-enter,
+  .content-enter.content-in-next,
+  .content-enter.content-in-prev {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Project cards: pure-CSS 3D tilt.
+ * Projects.jsx writes --rx/--ry (rotation) and --mx/--my (shine origin) as
+ * inline custom properties on pointermove; nothing here needs JavaScript per
+ * frame. The lift rides the same transform via --lift so translateY and the
+ * tilt never fight each other.
+ */
+.project-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  --lift: 0px;
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  transform: perspective(900px) translateY(var(--lift)) rotateX(var(--rx))
+    rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition:
+    transform 150ms ease-out,
+    border-color 200ms ease-out;
+}
+
+.project-card:hover {
+  --lift: -2px;
+}
+
+.project-card__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  background: radial-gradient(
+    circle 320px at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.1),
+    transparent 45%
+  );
+}
+
+.project-card:hover .project-card__shine {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card {
+    transform: none;
+    transition: border-color 200ms ease-out;
+  }
+
+  .project-card__shine {
+    display: none;
+  }
+}
