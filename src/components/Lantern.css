@@ -1,0 +1,323 @@
+/*
+ * Lantern.css
+ * Styles and flame animation for the vintage sidebar lantern, plus the
+ * LIGHT-MODE SUN variant it morphs into (data-mode="sun").
+ * Only .lantern* classes are defined here.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Root positioning (centered on the sidebar cord at left: 28px)      */
+/* ------------------------------------------------------------------ */
+.lantern {
+  position: absolute;
+  left: 28px;
+  top: 0;
+  width: 76px;
+  height: 96px;
+  margin-left: -38px; /* center the 76px lantern on the cord */
+  transform-origin: 50% 0; /* pivot at the hanging ring / cord */
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
+}
+
+/*
+ * Both visuals (iron lantern + sun) are absolutely positioned overlays
+ * that fill the root; the sun mirrors the lantern's box so the morph keeps
+ * identical geometry. transform-box: view-box keeps SVG user units as the
+ * reference origin for the scale/rotate morph.
+ */
+.lantern-svg,
+.lantern-sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition:
+    opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lantern-svg {
+  display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Horizontal variant (mobile bottom-nav rail)                        */
+/* Sized + anchored for the top horizontal rail. The SVG keeps the     */
+/* same 76x96 viewBox so the flame stays at ~62% of the root height     */
+/* (y=59.5 in viewBox ~= 30px below the rail at 48px tall).             */
+/* ------------------------------------------------------------------ */
+.lantern--horizontal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 48px;
+  margin-left: -19px; /* center the 38px lantern on the rail */
+  transform-origin: 50% 0; /* pivot at the hanging ring / rail */
+  pointer-events: none;
+  z-index: 30;
+  will-change: transform;
+}
+
+.lantern--horizontal .lantern-svg {
+  width: 38px;
+  height: 48px;
+}
+
+.lantern--horizontal .lantern-sun {
+  width: 38px;
+  height: 48px;
+}
+
+/* Slightly dim the cap detail at the small horizontal size; still
+   recognisably the same lantern. */
+.lantern--horizontal .lantern-cap {
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------ */
+/* Flame flicker                                                       */
+/* The flame group scales/translates around its base so it reads like  */
+/* a live flame. The visual center of the flame sits at ~62% of the    */
+/* 96px root height (y=59.5 in the viewBox).                           */
+/* ------------------------------------------------------------------ */
+.lantern-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%; /* flame base */
+  animation: lantern-flicker 2.8s infinite;
+}
+
+.lantern-halo {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: lantern-halo-pulse 2.8s infinite;
+}
+
+/* While the sun variant owns the element, the flame/halo animations pause. */
+.lantern[data-mode="sun"] .lantern-flame,
+.lantern[data-mode="sun"] .lantern-halo {
+  animation: none;
+}
+
+/*
+ * Irregular multi-stop flicker: small changes in scale, skew/rotation,
+ * vertical nudge, and opacity. No two beats are identical so the flame
+ * feels organic rather than mechanical.
+ */
+@keyframes lantern-flicker {
+  0% {
+    transform: translateY(0px) scaleX(1) scaleY(1) rotate(0deg);
+    opacity: 0.96;
+  }
+  10% {
+    transform: translateY(-0.5px) scaleX(0.94) scaleY(1.05) rotate(-1.2deg);
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(0.2px) scaleX(1.05) scaleY(0.96) rotate(0.8deg);
+    opacity: 0.93;
+  }
+  35% {
+    transform: translateY(-0.8px) scaleX(0.92) scaleY(1.07) rotate(-0.6deg);
+    opacity: 0.98;
+  }
+  48% {
+    transform: translateY(0.1px) scaleX(1.03) scaleY(0.97) rotate(1.4deg);
+    opacity: 0.91;
+  }
+  60% {
+    transform: translateY(-0.4px) scaleX(0.96) scaleY(1.04) rotate(-1deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translateY(0.3px) scaleX(1.06) scaleY(0.94) rotate(0.5deg);
+    opacity: 0.94;
+  }
+  85% {
+    transform: translateY(-0.6px) scaleX(0.95) scaleY(1.06) rotate(-1.5deg);
+    opacity: 0.99;
+  }
+  100% {
+    transform: translateY(0px) scaleX(1.02) scaleY(0.98) rotate(0.6deg);
+    opacity: 0.95;
+  }
+}
+
+/* Halo breathes in sync with the flame, shifting opacity and scale. */
+@keyframes lantern-halo-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.32;
+  }
+  10% {
+    transform: scale(1.08) translateY(-0.5px);
+    opacity: 0.42;
+  }
+  22% {
+    transform: scale(0.96) translateY(0.2px);
+    opacity: 0.28;
+  }
+  35% {
+    transform: scale(1.1) translateY(-0.6px);
+    opacity: 0.44;
+  }
+  48% {
+    transform: scale(0.94) translateY(0.1px);
+    opacity: 0.3;
+  }
+  60% {
+    transform: scale(1.06) translateY(-0.3px);
+    opacity: 0.4;
+  }
+  72% {
+    transform: scale(0.95) translateY(0.3px);
+    opacity: 0.27;
+  }
+  85% {
+    transform: scale(1.09) translateY(-0.5px);
+    opacity: 0.43;
+  }
+  100% {
+    transform: scale(1.01);
+    opacity: 0.34;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Light-mode morph: lantern fades out, sun fades in                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Live lantern (dark mode): full size, sharp, opaque.
+ * In light mode (data-mode="sun") it shrinks/rotates/blurs while the sun
+ * blooms in — the shared 600ms ease-in-out transition makes this feel like
+ * a single transform rather than a hard swap.
+ */
+.lantern-svg {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  filter: blur(0);
+}
+
+.lantern[data-mode="sun"] .lantern-svg {
+  opacity: 0;
+  transform: scale(0.92) rotate(6deg);
+  filter: blur(2.5px);
+}
+
+/* ------------------------------------------------------------------ */
+/* Light-mode sun (data-mode="sun")                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Dormant sun (dark mode): parked small (~0.4), slightly rotated and blurred
+ * so it reads as "off". In light mode it blooms in.
+ */
+.lantern-sun {
+  opacity: 0;
+  transform: scale(0.4) rotate(180deg);
+  filter: blur(2px);
+}
+
+.lantern[data-mode="sun"] .lantern-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  filter: blur(0);
+}
+
+/* Soft warm halo behind the sun core (blurred circle). */
+.lantern-sun-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Ray group + core need an explicit pivot so the spin/pulse animations
+   rotate/scale around the sun centre (user units ~ y=59.5). */
+.lantern-sun-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lantern-sun-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/*
+ * Gentle sun core pulse: scale + opacity over 2.8s ease-in-out.
+ */
+@keyframes lantern-sun-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+/* Very slow ray rotation: full turn every 24s, linear. */
+@keyframes lantern-sun-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * Only animate the visible visual; pause the dormant one's animations to
+ * save frames.
+ */
+.lantern[data-mode="sun"] .lantern-sun-rays {
+  animation: lantern-sun-spin 24s linear infinite;
+}
+
+.lantern[data-mode="sun"] .lantern-sun-core {
+  animation: lantern-sun-pulse 2.8s ease-in-out infinite;
+}
+
+.lantern[data-mode="lantern"] .lantern-sun-rays,
+.lantern[data-mode="lantern"] .lantern-sun-core,
+.lantern[data-mode="lantern"] .lantern-sun-halo {
+  animation: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: no pulse/rotation/flicker; morph = short opacity    */
+/* change.                                                              */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .lantern-flame,
+  .lantern-halo,
+  .lantern-sun-rays,
+  .lantern-sun-core,
+  .lantern-sun-halo,
+  .lantern[data-mode="sun"] .lantern-flame,
+  .lantern[data-mode="sun"] .lantern-halo,
+  .lantern[data-mode="sun"] .lantern-sun-rays,
+  .lantern[data-mode="sun"] .lantern-sun-core,
+  .lantern[data-mode="sun"] .lantern-sun-halo {
+    animation: none;
+  }
+
+  /* The morph collapses to a short opacity crossfade. */
+  .lantern[data-mode="lantern"] .lantern-svg,
+  .lantern[data-mode="sun"] .lantern-svg,
+  .lantern[data-mode="lantern"] .lantern-sun,
+  .lantern[data-mode="sun"] .lantern-sun {
+    transition:
+      opacity 250ms ease,
+      transform 250ms ease,
+      filter 250ms ease;
+  }
+}
