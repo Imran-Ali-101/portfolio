@@ -3,7 +3,7 @@ export default {
   location: 'Rajshahi, Bangladesh', email: 'imran.28279@gmail.com',
   whatsapp: 'https://wa.me/8801522131695',
   links: { upwork: 'https://www.upwork.com/freelancers/~015e72f8e945594381', fiverr: 'https://www.fiverr.com/imranali1695/', freelancer: 'https://www.freelancer.com/u/imranali61', linkedin: 'https://www.linkedin.com/in/imran-ali101/', github: 'https://github.com/Imran-Ali-101/' },
-  avatar: { src: '/profile.jpg', fallback: 'IA', alt: 'Md. Imran Ali' },
+  avatar: { src: ((import.meta.env && import.meta.env.BASE_URL) || '/') + 'profile.jpg', fallback: 'IA', alt: 'Md. Imran Ali' },
   meta: { title: 'Md. Imran Ali | Web Developer', description: 'Md. Imran Ali is a Computer Science student and freelance web developer building WordPress, WooCommerce themes and analytics setups.' },
   cv: { roleLine: 'Web Developer | WordPress & WooCommerce | Web Analytics', filename: 'Md_Imran_Ali_CV.pdf' },
   home: { headline: "Hi, I'm Imran.", sub: 'I build fast, conversion-focused web experiences.', intro: "I'm a Computer Science student and freelance web developer. I build custom WordPress and WooCommerce themes and set up server-side tracking (GTM, GA4, Facebook CAPI) for international clients.", availability: 'Available for freelance', primaryCta: { label: 'Start a project', tab: 'contact' }, secondaryCta: 'Download CV' },
